@@ -1,0 +1,13 @@
+# =====================================================================
+#  श्रीविद्याग्रंथप्रकाश — Gemini Transcribe 1 Prototype (Netlify Config)
+# =====================================================================
+#  Set GEMINI_API_KEY in Netlify Dashboard -> Site configuration ->
+#  Environment variables (never expose the key in frontend code).
+# =====================================================================
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

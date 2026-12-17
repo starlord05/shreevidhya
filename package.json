@@ -1,0 +1,9 @@
+{
+  "name": "shrividyagranthaprakash-gemini-transcribe-prototype",
+  "version": "1.0.0-prototype.1",
+  "private": true,
+  "description": "Prototype adding Google Gemini Transcribe 1 (gemini-transcribe-1) automatic Marathi speech-to-text via Netlify Functions.",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

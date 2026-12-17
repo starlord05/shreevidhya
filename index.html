@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="mr" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="description" content="श्रीविद्याग्रंथप्रकाश — The Rays of the Inner Lamp">
+    <title>श्रीविद्याग्रंथप्रकाश</title>
+    
+    <!-- Tailwind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&family=Yantramanav:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    
+    <!-- docx.js for fast client-side A4 DOCX generation -->
+    <script src="https://unpkg.com/docx@7.8.2/build/index.js"></script>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Outfit"', '"Inter"', '"Noto Sans Devanagari"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        dark: {
+                            bg: 'var(--bg-primary)',
+                            card: 'var(--bg-card)',
+                            cardHover: 'var(--bg-card-hover)',
+                            inner: 'var(--bg-input)',
+                            border: 'var(--border)',
+                            borderHover: 'var(--border-hover)',
+                        },
+                        accent: {
+                            primary: 'var(--accent)',
+                            hover: 'var(--accent-hover)',
+                            glow: 'var(--accent-glow)',
+                            light: '#818cf8',
+                            cyan: '#38bdf8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-dark-bg text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-white relative">
+    
+    <!-- Responsive App Shell (Adapts from Mobile max-w-xl to Laptop max-w-6xl) -->
+    <div class="w-full max-w-xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto min-h-screen flex flex-col bg-dark-bg/75 backdrop-blur-md relative border-x border-dark-border shadow-2xl z-10">
+        
+        <!-- TOP HEADER (Minimal, Clean, Fully Responsive on All Mobile Widths) -->
+        <header class="sticky top-0 z-50 bg-dark-card backdrop-blur-2xl border-b border-dark-border px-2.5 min-[380px]:px-3.5 sm:px-4 py-1.5 sm:py-2 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0 pr-1">
+                <!-- Brand Logo (श्री) -->
+                <div class="w-6 h-6 min-[380px]:w-7 min-[380px]:h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-500 flex items-center justify-center text-white font-bold text-[11px] min-[380px]:text-xs shadow-sm shadow-indigo-500/20 flex-shrink-0">
+                    श्री
+                </div>
+                <!-- Brand Title & Subtitle -->
+                <div class="flex flex-col justify-center min-w-0">
+                    <h1 class="font-bold text-[11.5px] min-[360px]:text-[12.5px] min-[400px]:text-[13.5px] sm:text-[14.5px] text-white leading-snug tracking-normal whitespace-nowrap marathi-editor" style="letter-spacing: 0.15px;">श्रीविद्याग्रंथप्रकाश</h1>
+                    <p class="text-[8px] min-[360px]:text-[8.5px] sm:text-[10px] text-slate-400 font-medium tracking-wide whitespace-nowrap">The Rays of the Inner Lamp</p>
+                </div>
+            </div>
+
+            <!-- Stats & Theme & Rules Badges (Proportionally Compact on Small Screens) -->
+            <div class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+                <!-- Theme Toggle Button -->
+                <button id="themeToggleBtn" class="flex items-center justify-center w-6.5 h-6.5 sm:w-auto sm:px-2 sm:py-1 rounded-lg bg-dark-inner border border-dark-border text-[10.5px] font-semibold text-slate-300 hover:text-white transition-all shadow-sm hover:border-indigo-500/50" title="Toggle Theme (Midnight / Warm Sepia)">
+                    <span class="material-symbols-outlined text-[13px] sm:text-[14px]" id="themeIcon">dark_mode</span>
+                    <span id="themeLabel" class="hidden md:inline ml-1">Midnight</span>
+                </button>
+
+                <!-- Words & Rules Counter Badge -->
+                <div class="flex items-center gap-1 bg-dark-inner border border-dark-border px-1.5 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] text-slate-300 font-medium shadow-sm">
+                    <span class="text-[10px] sm:text-[11px]">🧠</span>
+                    <span><strong id="learnedCount" class="text-indigo-400">0</strong><span class="hidden sm:inline"> words</span></span>
+                    <span class="text-slate-600">|</span>
+                    <span><strong id="rulesCount" class="text-sky-400">0</strong><span class="hidden sm:inline"> rules</span></span>
+                </div>
+
+                <!-- Rules Drawer Button -->
+                <button id="toggleRulesBtn" class="flex items-center justify-center w-6.5 h-6.5 sm:w-7 sm:h-7 bg-dark-inner border border-dark-border text-slate-300 hover:text-white rounded-lg active:scale-95 transition-all shadow-sm hover:border-indigo-500/50" title="Manage Rules">
+                    <span class="material-symbols-outlined text-[14px] sm:text-[15px]">tune</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- COMPACT 3-STEP WORKFLOW BAR (Non-sticky to preserve Page 2 sticky audio dock offset) -->
+        <nav id="workflowStepsBar" aria-label="Workflow steps" class="bg-dark-card/60 border-b border-dark-border px-3 sm:px-4 py-1.5 flex items-center justify-center gap-1.5 sm:gap-3 text-[11px] sm:text-xs">
+            <button type="button" id="stepTab1" data-step="1" class="step-pill step-pill-active flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full font-semibold transition-all">
+                <span class="step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold">1</span>
+                <span>Generate</span>
+            </button>
+            <span class="text-slate-500 text-[10px] select-none">›</span>
+            <button type="button" id="stepTab2" data-step="2" class="step-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full font-semibold transition-all">
+                <span class="step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold">2</span>
+                <span>Review</span>
+            </button>
+            <span class="text-slate-500 text-[10px] select-none">›</span>
+            <button type="button" id="stepTab3" data-step="3" class="step-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full font-semibold transition-all">
+                <span class="step-num w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold">3</span>
+                <span>Convert</span>
+            </button>
+        </nav>
+
+        <!-- ================= PAGE 1: GENERATE TEXT ================= -->
+        <section id="pageGenerate" class="flex-1 flex flex-col items-center justify-center w-full p-4 sm:p-6 md:p-8 transition-all">
+            <div class="w-full max-w-xl flex flex-col gap-4">
+
+                <!-- Intro Card Header -->
+                <div class="text-center flex flex-col items-center gap-1.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-card border border-dark-border text-[10.5px] font-semibold text-indigo-400 shadow-sm">
+                        <span class="material-symbols-outlined text-[13px]">graphic_eq</span>
+                        <span>Marathi Audio Transcription</span>
+                    </span>
+                    <h2 class="text-lg sm:text-xl font-bold text-white tracking-tight mt-0.5">Generate Marathi Unicode Text</h2>
+                    <p class="text-xs sm:text-[13px] text-slate-400 max-w-md leading-relaxed">
+                        Upload a Marathi audio recording to generate text automatically, or continue manually.
+                    </p>
+                </div>
+
+                <!-- Main Upload & Transcription Panel -->
+                <div class="bg-dark-card border border-dark-border rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+
+                    <!-- Compact Daily Limit & Reset Timer Strip -->
+                    <div id="genQuotaBar" class="bg-dark-inner border border-dark-border rounded-xl px-3.5 py-2.5 flex flex-col gap-1.5" title="Tracked for this browser; daily free quota resets at midnight Pacific Time">
+                        <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="material-symbols-outlined text-[15px] text-indigo-400">data_usage</span>
+                                <span class="text-slate-400 font-medium">Daily Limit:</span>
+                                <strong id="genQuotaRemaining" class="font-mono text-slate-100">300 / 300 left</strong>
+                            </div>
+                            <div class="flex items-center gap-1 text-slate-400 flex-shrink-0">
+                                <span class="material-symbols-outlined text-[14px] text-sky-400">timer</span>
+                                <span class="hidden min-[380px]:inline">Resets in</span>
+                                <strong id="genResetTimer" class="font-mono text-slate-200">--h --m --s</strong>
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full gen-progress-track overflow-hidden">
+                            <div id="genQuotaFill" class="h-full rounded-full gen-progress-fill transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden File Input (MP3, WAV, M4A) -->
+                    <input type="file" id="genAudioInput" accept=".mp3,.wav,.m4a,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/m4a" class="hidden">
+
+                    <!-- Drag & Drop Upload Area -->
+                    <div id="genDropzone" role="button" tabindex="0" class="gen-dropzone bg-dark-inner border-2 border-dashed border-dark-border rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-2.5 cursor-pointer transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-dark-card border border-dark-border flex items-center justify-center shadow-sm">
+                            <span class="material-symbols-outlined text-[26px] text-indigo-400">audio_file</span>
+                        </div>
+                        <div class="flex flex-col gap-0.5">
+                            <p class="text-sm font-bold text-slate-100">Drop audio file here or browse</p>
+                            <p class="text-[11px] sm:text-xs text-slate-400">Supports MP3, WAV, and M4A audio files</p>
+                        </div>
+                        <button type="button" id="genBrowseBtn" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-dark-card border border-dark-border text-xs font-bold text-slate-200 hover:text-white hover:border-indigo-500/50 active:scale-95 transition-all shadow-sm">
+                            <span class="material-symbols-outlined text-[15px] text-indigo-400">upload_file</span>
+                            <span>Choose Audio File</span>
+                        </button>
+                    </div>
+
+                    <!-- Selected File Metadata Card -->
+                    <div id="genFileCard" class="hidden bg-dark-inner border border-dark-border rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3">
+                        <div class="flex items-start justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-dark-card border border-dark-border flex items-center justify-center flex-shrink-0">
+                                    <span class="material-symbols-outlined text-[20px] text-indigo-400">audiotrack</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <p id="genFileName" class="text-xs sm:text-sm font-bold text-white truncate">recording.mp3</p>
+                                    <p id="genFilePlan" class="text-[10.5px] sm:text-[11px] text-slate-400 mt-0.5">Audio ready</p>
+                                </div>
+                            </div>
+                            <button type="button" id="genChangeFileBtn" class="flex-shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-card border border-dark-border text-slate-300 hover:text-white hover:border-indigo-500/40 active:scale-95 transition-all">
+                                Change
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-dark-border">
+                            <div class="bg-dark-card border border-dark-border rounded-xl px-3 py-2 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[16px] text-indigo-400">schedule</span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold">Duration</span>
+                                    <span id="genFileDuration" class="font-mono text-xs font-bold text-slate-100">--:--</span>
+                                </div>
+                            </div>
+                            <div class="bg-dark-card border border-dark-border rounded-xl px-3 py-2 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[16px] text-sky-400">hard_drive</span>
+                                <div class="min-w-0">
+                                    <span class="block text-[9.5px] uppercase tracking-wider text-slate-400 font-semibold">File Size</span>
+                                    <span id="genFileSize" class="font-mono text-xs font-bold text-slate-100">0 MB</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pre-Start Estimate Row (Tokens, Requests, Est. Time) -->
+                        <div id="genEstimateRow" class="grid grid-cols-3 gap-2">
+                            <div class="bg-dark-card border border-dark-border rounded-xl px-2.5 py-2 text-center">
+                                <span class="block text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Est. Tokens</span>
+                                <span id="genEstTokens" class="font-mono text-xs font-bold text-indigo-400">--</span>
+                            </div>
+                            <div class="bg-dark-card border border-dark-border rounded-xl px-2.5 py-2 text-center">
+                                <span class="block text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Est. Requests</span>
+                                <span id="genEstRequests" class="font-mono text-xs font-bold text-sky-400">--</span>
+                            </div>
+                            <div class="bg-dark-card border border-dark-border rounded-xl px-2.5 py-2 text-center">
+                                <span class="block text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Est. Time</span>
+                                <span id="genEstTime" class="font-mono text-xs font-bold text-slate-100">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Quota Warning (Shown only when estimated requests exceed remaining daily limit) -->
+                        <div id="genQuotaWarning" class="hidden rounded-xl px-3 py-2 text-[11px] font-medium flex items-center gap-2 gen-warn-box">
+                            <span class="material-symbols-outlined text-[16px] flex-shrink-0">warning</span>
+                            <span id="genQuotaWarningText"></span>
+                        </div>
+                    </div>
+
+                    <!-- Progress & Live Status Card -->
+                    <div id="genProgressCard" class="hidden bg-dark-inner border border-dark-border rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span id="genChunkInfo" class="font-bold text-indigo-400">Processing audio...</span>
+                            <span id="genProgressPct" class="font-mono font-bold text-slate-200">0%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full gen-progress-track overflow-hidden">
+                            <div id="genProgressBar" class="h-full rounded-full gen-progress-fill transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                        <p id="genStatusText" class="text-[11.5px] text-slate-300 leading-snug">Generating Marathi text...</p>
+                        <div class="flex items-center justify-between gap-2 pt-1 text-[10.5px] text-slate-400">
+                            <div class="flex items-center gap-3 font-mono">
+                                <span id="genElapsedTime">Elapsed: 00:00</span>
+                                <span id="genPreviewChars"></span>
+                            </div>
+                            <button type="button" id="cancelTranscribeBtn" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 active:scale-95 transition-all">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Error & Recovery Box -->
+                    <div id="genErrorBox" class="hidden gen-error-box rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2.5">
+                        <div class="flex items-start gap-2">
+                            <span class="material-symbols-outlined text-[18px] text-rose-400 flex-shrink-0 mt-0.5">error</span>
+                            <div class="min-w-0">
+                                <p id="genErrorTitle" class="text-xs font-bold text-rose-400">Unable to Generate Text</p>
+                                <p id="genErrorMessage" class="text-[11.5px] text-slate-300 mt-0.5 leading-relaxed break-words"></p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <button type="button" id="retryTranscribeBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-dark-card border border-dark-border text-xs font-bold text-slate-200 hover:text-white active:scale-95 transition-all">
+                                <span class="material-symbols-outlined text-[14px]">refresh</span>
+                                <span>Try Again</span>
+                            </button>
+                            <button type="button" id="usePartialTextBtn" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl btn-primary-gradient text-xs font-bold text-white active:scale-95 transition-all">
+                                <span class="material-symbols-outlined text-[14px]">edit_note</span>
+                                <span>Review Generated Text</span>
+                            </button>
+                            <button type="button" id="errorManualBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-dark-card border border-dark-border text-xs font-semibold text-slate-300 hover:text-white active:scale-95 transition-all">
+                                <span>Continue Manually</span>
+                                <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                        <button type="button" id="generateTextBtn" disabled class="flex-1 flex items-center justify-center gap-2 btn-primary-gradient text-white font-bold text-xs sm:text-[13px] py-3 px-5 rounded-xl shadow-md border border-white/20 active:scale-95 transition-all disabled:opacity-45 disabled:pointer-events-none">
+                            <span class="material-symbols-outlined text-[18px]" id="generateBtnIcon">auto_awesome</span>
+                            <span id="generateBtnLabel">Generate Unicode Text</span>
+                        </button>
+
+                        <button type="button" id="continueManualBtn" class="flex items-center justify-center gap-1.5 bg-dark-inner hover:bg-slate-800 text-slate-200 font-bold text-xs sm:text-[13px] py-3 px-4 rounded-xl border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all shadow-sm">
+                            <span>Continue Manually</span>
+                            <span class="material-symbols-outlined text-[16px] text-indigo-400">arrow_forward</span>
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 2: REVIEW TEXT (EXISTING TRANSCRIPTION WORKSPACE) ================= -->
+        <section id="pageWriting" class="flex-1 flex flex-col w-full transition-all relative hidden">
+            
+            <!-- STICKY ALWAYS-ACCESSIBLE AUDIO DOCK -->
+            <div class="sticky top-[45px] sm:top-[47px] z-40 bg-dark-card backdrop-blur-2xl border-b border-dark-border px-4 py-2.5 sm:py-3 shadow-md flex flex-col gap-2.5">
+                
+                <!-- Track Info & Timeline Row -->
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex justify-between items-center gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="material-symbols-outlined text-indigo-400 text-[18px]">audiotrack</span>
+                            <span id="audioTitleText" class="text-xs font-bold text-slate-200 truncate">No audio loaded</span>
+                        </div>
+                        
+                        <div class="flex items-center gap-2.5">
+                            <span id="audioTime" class="font-mono text-[11px] text-slate-400 font-semibold tracking-wider">00:00 / 00:00</span>
+                            <!-- Clean Minimal Audio Upload Button -->
+                            <button id="loadAudioBtn" class="flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-lg bg-dark-inner hover:bg-slate-800 text-indigo-400 hover:text-white border border-dark-border hover:border-indigo-500/50 active:scale-95 transition-all shadow-sm" title="Upload Audio File">
+                                <span class="material-symbols-outlined text-[14px]">upload_file</span>
+                                <span>🎵 Audio</span>
+                            </button>
+                        </div>
+                        <input type="file" id="audioFileInput" accept="audio/*" class="hidden">
+                        <audio id="audioElement"></audio>
+                    </div>
+
+                    <!-- Enhanced Progress Track with Played/Remaining Visual Distinction -->
+                    <div class="relative flex items-center w-full">
+                        <input type="range" class="audio-progress-bar w-full h-2 rounded-lg appearance-none cursor-pointer" id="audioTimeline" min="0" max="100" value="0" style="--played-pct: 0%;">
+                    </div>
+                </div>
+
+                <!-- Professional Audio Controls Row (10s Back | 5s Back | Play/Pause | 5s Forward | 10s Forward | Speed) -->
+                <div class="flex items-center justify-between gap-1.5 sm:gap-2 pt-0.5 max-w-xl md:max-w-2xl mx-auto w-full">
+                    <!-- Rewind 10 Seconds -->
+                    <button id="skipBack10Btn" class="px-2.5 sm:px-3 h-9 rounded-xl bg-dark-inner hover:bg-slate-800 text-slate-200 hover:text-white border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all font-bold text-xs flex items-center gap-1 shadow-sm" title="Rewind 10s">
+                        <span class="material-symbols-outlined text-[16px] text-indigo-400">replay_10</span>
+                        <span class="hidden sm:inline">-10s</span>
+                    </button>
+
+                    <!-- Rewind 5 Seconds -->
+                    <button id="skipBack5Btn" class="px-2.5 sm:px-3 h-9 rounded-xl bg-dark-inner hover:bg-slate-800 text-slate-200 hover:text-white border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all font-bold text-xs flex items-center gap-1 shadow-sm" title="Rewind 5s">
+                        <span class="material-symbols-outlined text-[16px] text-indigo-400">replay_5</span>
+                        <span>-5s</span>
+                    </button>
+
+                    <!-- Central Play / Pause Button -->
+                    <button id="playPauseBtn" class="flex-1 max-w-[170px] sm:max-w-[200px] flex items-center justify-center gap-1.5 h-9 rounded-xl btn-primary-gradient text-white font-extrabold text-xs shadow-md border border-white/20 active:scale-95 transition-all" title="Play/Pause Audio">
+                        <span class="material-symbols-outlined text-[20px]" id="playPauseIcon">play_arrow</span>
+                        <span id="playBtnText">PLAY</span>
+                    </button>
+
+                    <!-- Forward 5 Seconds -->
+                    <button id="skipForward5Btn" class="px-2.5 sm:px-3 h-9 rounded-xl bg-dark-inner hover:bg-slate-800 text-slate-200 hover:text-white border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all font-bold text-xs flex items-center gap-1 shadow-sm" title="Forward 5s">
+                        <span>+5s</span>
+                        <span class="material-symbols-outlined text-[16px] text-indigo-400">forward_5</span>
+                    </button>
+
+                    <!-- Forward 10 Seconds -->
+                    <button id="skipForward10Btn" class="px-2.5 sm:px-3 h-9 rounded-xl bg-dark-inner hover:bg-slate-800 text-slate-200 hover:text-white border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all font-bold text-xs flex items-center gap-1 shadow-sm" title="Forward 10s">
+                        <span class="hidden sm:inline">+10s</span>
+                        <span class="material-symbols-outlined text-[16px] text-indigo-400">forward_10</span>
+                    </button>
+
+                    <!-- Playback Speed Select Dropdown -->
+                    <div class="relative flex items-center">
+                        <select id="playbackSpeedSelect" class="h-9 pl-2 pr-5 sm:pl-2.5 sm:pr-6 rounded-xl bg-dark-inner hover:bg-slate-800 text-sky-400 border border-dark-border font-bold text-xs appearance-none outline-none cursor-pointer active:scale-95 transition-all shadow-sm hover:border-indigo-500/40" title="Playback speed">
+                            <option value="0.5" class="bg-slate-900 text-slate-200">0.5×</option>
+                            <option value="0.75" class="bg-slate-900 text-slate-200">0.75×</option>
+                            <option value="1.0" selected class="bg-slate-900 text-slate-200">1.0×</option>
+                            <option value="1.25" class="bg-slate-900 text-slate-200">1.25×</option>
+                            <option value="1.5" class="bg-slate-900 text-slate-200">1.5×</option>
+                        </select>
+                        <span class="material-symbols-outlined text-[13px] text-sky-400 pointer-events-none absolute right-1">expand_more</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- WRITING CANVAS (Fixed visible height with internal scroll & notebook lines) -->
+            <div class="flex-1 p-3.5 sm:p-5 flex flex-col gap-2 pb-24">
+                <div class="flex justify-between items-center px-1 text-xs text-slate-400">
+                    <span class="font-bold text-slate-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                        <span class="text-indigo-400">📝</span>
+                        <span>Writing Canvas</span>
+                    </span>
+
+                    <div class="flex items-center gap-3">
+                        <span id="inputCount" class="font-mono text-[11px]">0 chars</span>
+                        <!-- Clearly Visible Copy Button on Page 1 -->
+                        <button id="copyInputBtn" class="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-inner hover:bg-slate-800 text-slate-300 hover:text-white border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all shadow-sm" title="Copy Unicode Text">
+                            <span class="material-symbols-outlined text-[13px] text-indigo-400">content_copy</span>
+                            <span id="copyInputBtnText">Copy</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fixed Height Editor Container with Internal Scrolling & Bottom Breathing Room -->
+                <div class="relative w-full flex-1 min-h-[420px] max-h-[calc(100vh-260px)] md:max-h-[640px] flex flex-col">
+                    <textarea id="inputText" class="w-full flex-1 resize-none bg-dark-inner border border-dark-border focus:border-indigo-500/70 rounded-2xl p-4 sm:p-5 text-slate-100 modern-notebook-lines placeholder:text-slate-500 text-[17px] sm:text-[18px] leading-relaxed outline-none transition-all shadow-inner overflow-y-auto marathi-editor" placeholder="येथे ऑडिओ ऐकून मराठी मजकूर टाइप करा किंवा व्हॉईस इनपुट वापरा..."></textarea>
+                </div>
+            </div>
+
+            <!-- FLOATING VOICE INPUT BUTTON (Subtle, professional, no oversized red icon) -->
+            <div class="fixed bottom-16 right-4 sm:right-6 md:right-8 lg:right-12 z-40">
+                <button id="voiceInputBtn" class="h-11 px-4 rounded-full btn-primary-gradient text-white flex items-center gap-2 shadow-xl hover:scale-105 active:scale-95 transition-all border border-white/20 font-semibold text-xs" title="Marathi Voice Dictation">
+                    <span class="material-symbols-outlined text-[20px]" id="voiceMicIcon">mic</span>
+                    <span id="voiceBtnLabel">Voice</span>
+                </button>
+            </div>
+
+            <!-- BOTTOM ACTION BAR (PAGE 1) -->
+            <div class="fixed bottom-0 left-0 right-0 z-30 bg-dark-card backdrop-blur-2xl border-t border-dark-border p-2.5 px-4 shadow-xl flex items-center justify-between gap-3 w-full max-w-xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pb-safe">
+                <!-- Paste Button -->
+                <button id="pasteBtn" class="flex items-center justify-center gap-1.5 bg-dark-inner hover:bg-slate-800 text-slate-200 font-bold text-xs py-2.5 px-4 rounded-xl border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[16px] text-indigo-400">content_paste</span>
+                    <span>Paste</span>
+                </button>
+
+                <!-- Primary Convert Action -->
+                <button id="toReviewBtn" class="flex items-center justify-center gap-2 btn-primary-gradient text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-md border border-white/20 active:scale-95 transition-all">
+                    <span>Convert to Saral</span>
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </button>
+            </div>
+
+            <!-- Voice Status Toast -->
+            <div id="voiceStatus" class="hidden fixed bottom-20 left-4 right-4 max-w-md mx-auto z-50 bg-indigo-950/95 border border-indigo-500/60 rounded-xl p-2.5 text-xs text-indigo-200 font-bold items-center justify-center gap-2 shadow-2xl animate-pulse">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                <span>🎙️ Listening... Speak Marathi naturally</span>
+            </div>
+        </section>
+
+
+        <!-- ================= PAGE 3: CONVERT & EXPORT (EXISTING REVIEW & CONVERT WORKSPACE) ================= -->
+        <section id="pageReview" class="flex-1 flex flex-col gap-3.5 p-3.5 sm:p-5 w-full hidden transition-all">
+            
+            <!-- TOP BAR (Back to Writing, Status) -->
+            <div class="flex justify-between items-center py-1 flex-wrap gap-2">
+                <!-- Back Button -->
+                <button id="backToWritingBtn" class="flex items-center gap-1.5 bg-dark-inner hover:bg-slate-800 text-slate-300 hover:text-white border border-dark-border text-xs font-bold px-3.5 py-2 rounded-xl transition-all active:scale-95 shadow-sm hover:border-indigo-500/40">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                    <span>Writing</span>
+                </button>
+
+                <!-- Action Controls -->
+                <div class="flex items-center gap-2">
+                    <!-- Self Learning Button (Page 2) -->
+                    <button id="openSelfLearningBtn" class="flex items-center gap-1.5 bg-dark-inner hover:bg-slate-800 text-indigo-300 hover:text-white border border-indigo-500/40 text-xs font-bold px-3.5 py-2 rounded-xl transition-all active:scale-95 shadow-sm hover:border-indigo-400" title="Teach Word Correction (Self-Learning)">
+                        <span class="text-[13px]">🧠</span>
+                        <span>Self Learning</span>
+                    </button>
+
+                    <!-- DOCX Download Button -->
+                    <button id="downloadDocxBtn" class="flex items-center gap-1.5 btn-primary-gradient text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md border border-white/20 active:scale-95 transition-all" title="Download Word Document (A4 • 9.5pt • 17pt spacing)">
+                        <span class="material-symbols-outlined text-[15px]">download</span>
+                        <span id="downloadDocxBtnText">DOCX</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TWO-COLUMN SIDE-BY-SIDE COMPARISON GRID ON LAPTOP / STACKED ON MOBILE -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 flex-1">
+                
+                <!-- COLUMN 1: UNICODE SOURCE EDITOR (Editable) -->
+                <div class="bg-dark-card border border-dark-border rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2 shadow-md flex-1">
+                    <div class="flex justify-between items-center pb-2 border-b border-dark-border">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <span class="text-indigo-400">📝</span>
+                            <span>Unicode Source</span>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button id="copyUnicodeBtn" class="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-inner text-slate-300 hover:text-white border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all shadow-sm">
+                                <span class="material-symbols-outlined text-[12px] text-indigo-400">content_copy</span>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="reviewUnicode" class="w-full flex-1 min-h-[300px] md:min-h-[460px] resize-none bg-dark-inner border border-dark-border focus:border-indigo-500/70 rounded-xl p-3.5 text-slate-100 modern-notebook-lines text-[16px] sm:text-[17px] leading-relaxed outline-none transition-all marathi-editor" placeholder="येथे मराठी मजकूर टाइप करा..."></textarea>
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 pt-1">
+                        <span id="reviewUnicodeCount" class="font-mono">0 chars</span>
+                        <span class="text-emerald-400 font-semibold">⚡ Auto-converts to Saral live</span>
+                    </div>
+                </div>
+
+                <!-- COLUMN 2: SARAL OUTPUT EDITOR (Editable & Protected) -->
+                <div class="bg-dark-card border border-dark-border rounded-2xl p-3.5 sm:p-4 flex flex-col gap-2 shadow-md flex-1">
+                    <div class="flex justify-between items-center pb-2 border-b border-dark-border">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-indigo-400">🔤</span>
+                            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Saral Output</span>
+                        </div>
+                        
+                        <div class="flex items-center gap-2">
+                            <button id="copySaralBtn" class="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-inner text-slate-300 hover:text-white border border-dark-border hover:border-indigo-500/40 active:scale-95 transition-all shadow-sm">
+                                <span class="material-symbols-outlined text-[12px] text-indigo-400">content_copy</span>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Directly Editable Saral Textarea -->
+                    <textarea id="reviewSaral" class="w-full flex-1 min-h-[300px] md:min-h-[460px] resize-none bg-dark-inner border border-dark-border focus:border-indigo-500/70 rounded-xl p-3.5 text-slate-100 saral-textarea outline-none transition-all" placeholder="Saral output will appear here..."></textarea>
+
+                    <div class="flex justify-between items-center text-[10px] text-slate-400 pt-1">
+                        <span id="reviewSaralCount" class="font-mono">0 chars</span>
+                        <span class="text-indigo-300 font-medium">✨ Directly editable (saved in DOCX)</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- WORD CORRECTION MODAL (SELF-LEARNING) -->
+        <div id="correctionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <div class="bg-dark-card border border-dark-border rounded-2xl p-5 w-full max-w-sm shadow-2xl flex flex-col gap-3.5 animate-scaleUp">
+                
+                <div class="flex justify-between items-center pb-2 border-b border-dark-border">
+                    <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[16px] text-indigo-400">school</span>
+                        Teach Word Correction (Self-Learning)
+                    </h3>
+                    <button id="modalClose" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-dark-inner transition-all">
+                        <span class="material-symbols-outlined text-[16px]">close</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <div>
+                        <label class="text-[10px] font-semibold text-slate-400 block mb-1">Original Marathi Word (Unicode):</label>
+                        <input type="text" id="corrUnicode" class="w-full bg-dark-inner border border-dark-border focus:border-indigo-400 rounded-xl px-3 py-2 text-sm text-slate-200 font-bold outline-none transition-all marathi-editor" placeholder="उदा. विद्यार्थी...">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-semibold text-slate-400 block mb-1">Current Saral Output:</label>
+                        <div id="corrWrongDisplay" class="w-full bg-dark-inner border border-dark-border rounded-xl px-3 py-2 text-[18px] text-slate-300 saral-font min-h-[38px]"></div>
+                        <input type="hidden" id="corrWrong">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-semibold text-indigo-400 block mb-1">Correct Word (Type Marathi or Saral):</label>
+                        <input type="text" id="corrCorrect" class="w-full bg-dark-inner border border-indigo-500/50 focus:border-indigo-400 rounded-xl px-3 py-2 text-sm text-white font-semibold outline-none transition-all marathi-editor" placeholder="उदा. येथे योग्य मराठी शब्द लिहा...">
+                    </div>
+
+                    <!-- Live Saral Preview -->
+                    <div>
+                        <label class="text-[10px] font-semibold text-emerald-400 block mb-1">Saral Preview:</label>
+                        <div id="corrPreview" class="w-full bg-dark-inner border border-dark-border rounded-xl px-3 py-2 text-[18px] text-emerald-400 saral-font min-h-[38px]"></div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-2 border-t border-dark-border">
+                    <button id="corrCancel" class="flex-1 py-2.5 rounded-xl bg-dark-inner text-slate-300 font-bold text-xs border border-dark-border hover:bg-slate-800 active:scale-95 transition-all">
+                        Cancel
+                    </button>
+                    <button id="corrSave" class="flex-1 py-2.5 rounded-xl btn-primary-gradient text-white font-bold text-xs shadow-md border border-white/20 active:scale-95 transition-all">
+                        Save & Learn
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- COLLAPSIBLE RULE MANAGEMENT & HISTORY DRAWER -->
+        <div id="rulesDrawer" class="hidden fixed inset-x-4 top-14 max-w-lg mx-auto z-50 bg-dark-card border border-dark-border rounded-2xl p-4 flex flex-col gap-3 shadow-2xl backdrop-blur-2xl">
+            <div class="flex justify-between items-center pb-2 border-b border-dark-border">
+                <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-sky-400">tune</span>
+                    <h3 class="text-xs font-bold text-slate-200">Rule Management & History</h3>
+                </div>
+                <button id="closeRulesBtn" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-dark-inner transition-all">
+                    <span class="material-symbols-outlined text-[16px]">close</span>
+                </button>
+            </div>
+
+            <!-- Add Rule Form -->
+            <div class="flex flex-col gap-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="charUnicode" class="bg-dark-inner border border-dark-border rounded-xl px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-400 marathi-editor" placeholder="Unicode (e.g., क्र)">
+                    <input type="text" id="charCode" class="bg-dark-inner border border-dark-border rounded-xl px-2.5 py-1.5 text-xs text-white outline-none focus:border-indigo-400" placeholder="Saral (e.g., k/)">
+                </div>
+                <button id="charRuleSave" class="w-full btn-primary-gradient text-white text-xs font-bold py-2 rounded-xl shadow-md border border-white/20 active:scale-95 transition-all">
+                    Add Character Rule
+                </button>
+            </div>
+
+            <!-- Learned List -->
+            <div class="flex justify-between items-center pt-2 border-t border-dark-border">
+                <span class="text-[11px] font-bold text-slate-300">Learned Vocabulary</span>
+                <button id="clearAllBtn" class="text-[10px] text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-lg hover:bg-rose-950/40 transition-all">Clear</button>
+            </div>
+            <div class="max-h-40 overflow-y-auto flex flex-col gap-1.5" id="correctionsList">
+                <p class="text-[11px] text-slate-500 italic">No corrections yet.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts in Dependency Order -->
+    <script src="https://unpkg.com/docx@7.8.2/build/index.js"></script>
+    <script src="./converter.js"></script>
+    <script src="./script.js"></script>
+    <script src="./transcribe.js"></script>
+</body>
+
+</html>
